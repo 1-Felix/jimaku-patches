@@ -108,11 +108,13 @@ jobs:
 
       - name: Fetch Morphe's patches, the latest Morphe CLI and MicroG
         run: |
+          # 2026-12-13: a dropped connection here failed three of four versions.
+          retry() { for n in 1 2 3 4; do "$@" && return; sleep $((n * 15)); done; return 1; }
           mkdir -p work
-          gh release download "$TAG" -R MorpheApp/morphe-patches -p 'patches-*.mpp' -D work
-          gh release download -R MorpheApp/morphe-desktop -p '*-all.jar' -D work
-          MICROG=$(gh release view -R MorpheApp/MicroG-RE --json tagName -q .tagName)
-          gh release download "$MICROG" -R MorpheApp/MicroG-RE -p "microg-${MICROG#v}.apk" -D work
+          retry gh release download "$TAG" -R MorpheApp/morphe-patches -p 'patches-*.mpp' -D work --clobber
+          retry gh release download -R MorpheApp/morphe-desktop -p '*-all.jar' -D work --clobber
+          MICROG=$(retry gh release view -R MorpheApp/MicroG-RE --json tagName -q .tagName)
+          retry gh release download "$MICROG" -R MorpheApp/MicroG-RE -p "microg-${MICROG#v}.apk" -D work --clobber
           ls work bundle
 
       - name: Download YouTube ${{ matrix.version }}
