@@ -246,10 +246,11 @@ jobs:
       TAG: ${{ needs.check.outputs.tag }}
       DRY_RUN: ${{ needs.check.outputs.dry_run }}
     steps:
+      # A run off main, always dry, takes its own branch.
       # Commit on the newest main: an automatic release carries only the version change, never dev's work.
       - uses: actions/checkout@v7.0.1
         with:
-          ref: main
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Check main is what was tested
