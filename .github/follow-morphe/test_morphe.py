@@ -247,6 +247,37 @@ class RenameTest(unittest.TestCase):
         self.assertEqual(follow_patcher(ours, morphe_toml("app.morphe:morphe-patcher", "2.4.0", "old")), ours)
 
 
+class UpdateTest(unittest.TestCase):
+    def update(self, **kwargs):
+        entry = youtube_entry(patches_list(V2_TARGETS))
+        self.files = {
+            "CONSTANTS": FOLLOWED_V2.read_text(encoding="utf-8"),
+            "LIBS": morphe_toml("app.morphe:morphe-patcher", "2.5.0", "4220ae75f7"),
+            "SETTINGS": RenameTest.OLD_PLUGIN,
+            "RECORD": "v2.4.0\n",
+        }
+        morphes = {"gradle/libs.versions.toml": morphe_toml("io.github.morpheapp:morphe-patcher", "2.9.0", "a68"),
+                   "settings.gradle.kts": RenameTest.NEW_PLUGIN}
+        paths = {name: mock.Mock(read_text=mock.Mock(return_value=text)) for name, text in self.files.items()}
+        with mock.patch.multiple(morphe, **paths), \
+                mock.patch.object(morphe, "morphe_file", side_effect=lambda tag, path: morphes[path]), \
+                mock.patch.object(morphe, "_entry_and_targets", return_value=(entry, current_line(entry))):
+            outputs = morphe.update("v2.6.0", **kwargs)
+        self.written = {name for name, path in paths.items() if path.write_text.called}
+        return outputs
+
+    def test_the_libraries_are_followed(self):
+        outputs = self.update()
+        self.assertEqual(self.written, {"LIBS", "SETTINGS", "RECORD"})
+        self.assertEqual(outputs, {"changed": True, "subject": "bump: build with Morphe v2.6.0's patcher"})
+
+    def test_kept_libraries_change_nothing_but_targets_and_the_record(self):
+        # 2026-11-07: Morphe's patcher 2.3.0 changed its API, and Jimaku's code no longer compiled with it.
+        outputs = self.update(keep_libs=True)
+        self.assertEqual(self.written, {"RECORD"})
+        self.assertFalse(outputs["changed"])
+
+
 class MorpheFileTest(unittest.TestCase):
     def fetch(self, *answers):
         self.waits = []

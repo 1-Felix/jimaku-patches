@@ -210,15 +210,18 @@ def check(tag, dry_run=False) -> dict:
     return outputs
 
 
-def update(tag: str) -> dict:
-    """Rewrite Jimaku's targets, raise its Morphe libraries and record the tag, in this checkout."""
+def update(tag: str, keep_libs=False) -> dict:
+    """Rewrite Jimaku's targets, raise its Morphe libraries and record the tag, in this checkout.
+
+    keep_libs leaves the libraries: the build falls back to them when Jimaku's code doesn't compile with new ones.
+    """
     entry, targets = _entry_and_targets(tag)
     constants = CONSTANTS.read_text(encoding="utf-8")
     new_constants = rewrite_constants(constants, entry, targets)
     libs = LIBS.read_text(encoding="utf-8")
-    new_libs = follow_patcher(libs, morphe_file(tag, "gradle/libs.versions.toml"))
+    new_libs = libs if keep_libs else follow_patcher(libs, morphe_file(tag, "gradle/libs.versions.toml"))
     settings = SETTINGS.read_text(encoding="utf-8")
-    new_settings = follow_plugin(settings, morphe_file(tag, "settings.gradle.kts"))
+    new_settings = settings if keep_libs else follow_plugin(settings, morphe_file(tag, "settings.gradle.kts"))
     for path, old, new in [(CONSTANTS, constants, new_constants), (LIBS, libs, new_libs), (SETTINGS, settings, new_settings)]:
         if new != old:
             path.write_text(new, encoding="utf-8", newline="\n")
@@ -255,8 +258,9 @@ def main() -> None:
     check_command.add_argument("--dry-run", action="store_true", help="test, and push nothing")
     update_command = commands.add_parser("update", help="rewrite Jimaku's files for a Morphe tag")
     update_command.add_argument("--tag", required=True)
+    update_command.add_argument("--keep-libs", action="store_true", help="leave the Morphe libraries as they are")
     args = parser.parse_args()
-    _print_outputs(check(args.tag, args.dry_run) if args.command == "check" else update(args.tag))
+    _print_outputs(check(args.tag, args.dry_run) if args.command == "check" else update(args.tag, args.keep_libs))
 
 
 if __name__ == "__main__":
