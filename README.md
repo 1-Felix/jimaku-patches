@@ -19,7 +19,7 @@ What the app sends: [privacy policy](https://www.jimaku.app/privacy).
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.1.1](https://github.com/1-Felix/jimaku-patches/releases/tag/v1.1.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;1 patches total
+> **[v1.1.2](https://github.com/1-Felix/jimaku-patches/releases/tag/v1.1.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;1 patches total
 <details open>
 <summary>📦 YouTube&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -28,8 +28,8 @@ What the app sends: [privacy policy](https://www.jimaku.app/privacy).
 
 **🎯 Supported versions:**
 
-| 21.35.448 | 21.28.208 | 21.23.492 |
-| :---: | :---: | :---: |
+| 21.40.166 | 21.35.448 | 21.28.208 | 21.23.492 |
+| :---: | :---: | :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
